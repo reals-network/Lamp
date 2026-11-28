@@ -31,11 +31,7 @@ subprojects {
 
     apply(plugin = "java")
 
-    val isExample = project.path.startsWith(":example")
-
-
-    if (!isExample)
-        apply(plugin = "com.vanniktech.maven.publish")
+    apply(plugin = "com.vanniktech.maven.publish")
 
     java {
         toolchain {
@@ -43,8 +39,7 @@ subprojects {
         }
     }
 
-    if (!isExample)
-        mavenPublishing {
+    mavenPublishing {
             coordinates(
                 groupId = group as String,
                 artifactId = "lamp.$name",
