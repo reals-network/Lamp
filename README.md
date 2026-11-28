@@ -1,21 +1,55 @@
-# Lamp
+# Lamp (Reals fork)
 
-[![Discord](https://discord.com/api/guilds/939962855476846614/widget.png)](https://discord.gg/pEGGF785zp)
-[![Maven Central](https://img.shields.io/maven-metadata/v/https/repo1.maven.org/maven2/io/github/revxrsal/lamp.common/maven-metadata.xml.svg?label=maven%20central&colorB=brightgreen)](https://search.maven.org/artifact/io.github.revxrsal/lamp.common)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Build](https://github.com/Revxrsal/Lamp/actions/workflows/build.yml/badge.svg)](https://github.com/Revxrsal/Lamp/actions/workflows/build.yml)
-[![CodeFactor](https://www.codefactor.io/repository/github/revxrsal/lamp/badge)](https://www.codefactor.io/repository/github/revxrsal/lamp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[**Documentation**](https://foxhut.gitbook.io/lamp-docs)
+> [!IMPORTANT]
+> This is an independently maintained fork of [Revxrsal/Lamp](https://github.com/Revxrsal/Lamp),
+> maintained by the Reals development team. It is **not** an official release of Lamp and is not
+> affiliated with or endorsed by its authors.
+> **Please do not report issues from this fork to the upstream project.**
 
-Welcome to Lamp, the versatile and powerful command framework designed for modern Java and Kotlin applications. Whether
-you're building plugins for Minecraft servers, integrating with Discord, or creating command-line tools, Lamp provides a
-robust solution with a clean, idiomatic API.
+Lamp is a versatile and powerful command framework for modern Java and Kotlin applications, with a clean, idiomatic
+API. This fork focuses on Minecraft servers and proxies: **Bukkit**, **BungeeCord** and **Velocity**.
+
+The upstream [**documentation**](https://foxhut.gitbook.io/lamp-docs) applies to this fork for all supported platforms.
+
+## About this fork
+
+This fork is built for the needs of the Reals network and made publicly available as-is.
+
+**Differences from upstream**
+
+- Only the **Bukkit**, **BungeeCord** and **Velocity** platforms are kept (plus `common` and `brigadier`).
+  CLI, JDA, Sponge, Fabric, Geyser and Minestom support have been removed.
+- It may diverge from upstream and does not follow its roadmap.
+<!-- TODO: once packages are relocated, add:
+- Packages are relocated to `<new.package>` to avoid classpath conflicts with upstream Lamp.
+-->
+
+**Support**
+
+- Updates are made at the discretion of the Reals team. There are no guarantees of regular
+  releases, backward compatibility or ongoing support.
+- Issues and pull requests are welcome here, but may not be accepted.
+
+## Installation
+
+Builds are published to the Reals Maven repository:
+
+```kotlin
+repositories {
+    maven("https://<reals-maven-url>")
+}
+
+dependencies {
+    implementation("<group>:lamp.common:<version>")
+    implementation("<group>:lamp.bukkit:<version>") // or lamp.bungee / lamp.velocity
+}
+```
 
 ## Core Features
 
-- **Multi-Platform Support**: Easily integrate with various platforms including Bukkit, BungeeCord, Sponge, Velocity,
-  Geyser, JDA, Minestom, and more.
+- **Multi-Platform Support**: Easily integrate with Bukkit (Spigot/Paper), BungeeCord and Velocity.
 - **Command Management**:
     - Define commands using simple annotations and manage them effortlessly.
     - Use spaces to define subcommands easily
@@ -301,16 +335,6 @@ suspend fun profile(actor: BukkitCommandActor, target: OfflinePlayer) {
 }
 ```
 
-### Command-line applications
-
-```java
-public static void main(String[] args) {
-    Lamp<ConsoleActor> lamp = CLILamp.builder().build();
-    lamp.register(new PingCommand());
-    lamp.accept(CLIVisitors.pollStdin());
-}
-```
-
 ### Custom permission annotations
 ```java
 @RequiresGroup("admin")
@@ -320,84 +344,20 @@ public void adminCommand(BukkitCommandActor actor) {
 }
 ```
 
-### Supports Discord slash commands
-
-```java
-@Command("ban")
-@Description("Bans the given user")
-@CommandPermission(Permission.BAN_MEMBERS)
-public void ban(
-        SlashCommandActor actor,
-        Member target,
-        @Range(min = 1) int days
-) {
-    actor.replyToInteraction("User **" + target.getEffectiveName() + "** has been banned!").queue();
-}
-```
-
-![JDA slash commands](https://github.com/Revxrsal/lamp-docs/blob/main/.gitbook/assets/image%20(3).png?raw=true)
-
-### Supports Geyser extensions
-
-```java
-@Command("ping")
-@CommandPermission("myextension.ping")
-public void ping(GeyserConnection sender, GeyserConnection target) {
-    sender.sendMessage(target.name() + "'s ping is " + target.ping() + "ms");
-}
-```
-
-Commands whose sender is a `GeyserConnection` or `GeyserPlayerEntity` are automatically marked as Bedrock-only.
-Geyser only accepts commands while it is defining them, so create Lamp and register your commands
-in `GeyserPreInitializeEvent`:
-
-```java
-@Subscribe
-public void onPreInitialize(GeyserPreInitializeEvent event) {
-    Lamp<GeyserCommandActor> lamp = GeyserLamp.builder(this).build();
-    lamp.register(new MyCommands());
-}
-```
-
 ### Multi-platform support
 
-Lamp supports the following platforms out of the box:
+This fork supports the following platforms out of the box:
 
 - Bukkit / Spigot / Paper
-- Brigadier
 - BungeeCord
 - Velocity
-- Sponge
-- Minestom
-- Fabric
-- Geyser extensions (requires Java 21)
-- JDA slash commands
-- Command-line applications
+- Brigadier (used by Bukkit and Velocity)
 
-## Getting Started
+## Credits & license
 
-To get started with Lamp, follow the instructions in our [setup guide](https://foxhut.gitbook.io/lamp-docs). Whether
-you're using Gradle or
-Maven, integrating Lamp into your project is straightforward.
+Lamp was created by [Revxrsal](https://github.com/Revxrsal) and its contributors. All original code
+remains their work; Reals only claims authorship of its own modifications. If Lamp is useful to you,
+consider [supporting the original author](https://github.com/Revxrsal/Lamp#sponsors).
 
-For more detailed documentation on each feature, please refer to our **[detailed book](https://foxhut.gitbook.io/lamp-docs)** that outlines all features and APIs in Lamp
-
-Happy coding with Lamp! 🚀
-
-## Sponsors
-
-If Lamp has made your life significantly easier or you're feeling particularly generous, consider sponsoring the
-project! It's a great way to support the many hours I've spent maintaining this library and keeps me motivated. Please
-don't sponsor if you can't afford it.
-
-[Donate with PayPal](https://www.paypal.me/Recxrsion)
-
-Huge thanks to those who donated! 😄
-
-*If I missed you, or you would like to remain anonymous, feel free to shoot me a DM on Discord)*
-
-- Demeng ($50)
-- creatorfromhell ($10)
-- Azoraqua ($10)
-- SuperMax_8 ($8)
-- Bed-dev ($6)
+This project is distributed under the original [MIT License](LICENSE), and all original copyright
+notices are preserved.

@@ -56,9 +56,12 @@ representative at an online or offline event.
 
 ## Enforcement
 
+This Code of Conduct is enforced by the Reals development team, who maintain
+this fork. The maintainers of the upstream Lamp project are not responsible for
+enforcement in this repository.
+
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-Discord.
+reported to the Reals development team at [mario@reals.lat](mailto:mario@reals.lat).
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
