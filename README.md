@@ -22,9 +22,7 @@ This fork is built for the needs of the Reals network and made publicly availabl
 - Only the **Bukkit**, **BungeeCord** and **Velocity** platforms are kept (plus `common` and `brigadier`).
   CLI, JDA, Sponge, Fabric, Geyser and Minestom support have been removed.
 - It may diverge from upstream and does not follow its roadmap.
-<!-- TODO: once packages are relocated, add:
-- Packages are relocated to `<new.package>` to avoid classpath conflicts with upstream Lamp.
--->
+- Packages are relocated to `lat.reals.lamp` to avoid classpath conflicts with upstream Lamp.
 
 **Support**
 
@@ -38,12 +36,12 @@ Builds are published to the Reals Maven repository:
 
 ```kotlin
 repositories {
-    maven("https://<reals-maven-url>")
+    maven("https://maven.marioogg.dev/public")
 }
 
 dependencies {
-    implementation("<group>:lamp.common:<version>")
-    implementation("<group>:lamp.bukkit:<version>") // or lamp.bungee / lamp.velocity
+    implementation("lat.reals:lamp.common:<version>")
+    implementation("lat.reals:lamp.bukkit:<version>") // or lamp.bungee / lamp.velocity
 }
 ```
 
