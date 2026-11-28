@@ -15,7 +15,7 @@ plugins {
     id("com.vanniktech.maven.publish") version "0.29.0"
 }
 
-group = "io.github.revxrsal"
+group = "lat.reals"
 version = "4.0.1"
 
 java {

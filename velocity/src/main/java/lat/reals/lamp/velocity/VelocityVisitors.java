@@ -1,0 +1,186 @@
+/*
+ * This file is part of lamp, licensed under the MIT License.
+ *
+ *  Copyright (c) Revxrsal <reflxction.github@gmail.com>
+ *
+ *  Permission is hereby granted, free of charge, to any person obtaining a copy
+ *  of this software and associated documentation files (the "Software"), to deal
+ *  in the Software without restriction, including without limitation the rights
+ *  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ *  copies of the Software, and to permit persons to whom the Software is
+ *  furnished to do so, subject to the following conditions:
+ *
+ *  The above copyright notice and this permission notice shall be included in all
+ *  copies or substantial portions of the Software.
+ *
+ *  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ *  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ *  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ *  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ *  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ *  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ *  SOFTWARE.
+ */
+package lat.reals.lamp.velocity;
+
+import com.velocitypowered.api.command.BrigadierCommand;
+import com.velocitypowered.api.command.CommandSource;
+import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.ProxyServer;
+import org.jetbrains.annotations.NotNull;
+import lat.reals.lamp.Lamp;
+import lat.reals.lamp.LampBuilderVisitor;
+import lat.reals.lamp.LampVisitor;
+import lat.reals.lamp.brigadier.types.ArgumentTypes;
+import lat.reals.lamp.command.CommandActor;
+import lat.reals.lamp.exception.CommandExceptionHandler;
+import lat.reals.lamp.parameter.ContextParameter;
+import lat.reals.lamp.velocity.actor.ActorFactory;
+import lat.reals.lamp.velocity.actor.VelocityCommandActor;
+import lat.reals.lamp.velocity.annotation.CommandPermission;
+import lat.reals.lamp.velocity.exception.VelocityExceptionHandler;
+import lat.reals.lamp.velocity.hooks.VelocityBrigadier;
+import lat.reals.lamp.velocity.parameters.PlayerParameterType;
+import lat.reals.lamp.velocity.sender.VelocityPermissionFactory;
+import lat.reals.lamp.velocity.sender.VelocitySenderResolver;
+
+import static lat.reals.lamp.velocity.util.VelocityUtils.legacyColorize;
+
+/**
+ * Includes modular building blocks for hooking into the Velocity
+ * platform.
+ * <p>
+ * Accept individual functions using {@link Lamp.Builder#accept(LampBuilderVisitor)}
+ */
+public final class VelocityVisitors {
+
+    /**
+     * Makes the default format for {@link CommandActor#reply(String)} and {@link CommandActor#error(String)}
+     * take the legacy ampersand ChatColor-coded format
+     *
+     * @param <A> The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampBuilderVisitor<A> legacyColorCodes() {
+        return builder -> builder
+                .defaultMessageSender((actor, message) -> actor.source().sendMessage(legacyColorize(message)))
+                .defaultErrorSender((actor, message) -> actor.sendRawMessage(legacyColorize("&c" + message)));
+    }
+
+    /**
+     * Handles the default Velocity exceptions
+     *
+     * @param <A> The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampBuilderVisitor<A> velocityExceptionHandler() {
+        //noinspection unchecked
+        return builder -> builder.exceptionHandler((CommandExceptionHandler<A>) new VelocityExceptionHandler());
+    }
+
+    /**
+     * Resolves the sender type {@link CommandSource} and {@link Player}
+     * for parameters that come first in the command.
+     *
+     * @param <A> The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampBuilderVisitor<A> velocitySenderResolver() {
+        return builder -> builder.senderResolver(new VelocitySenderResolver());
+    }
+
+    /**
+     * Registers the following parameter types:
+     * <ul>
+     *     <li>{@link Player}</li>
+     * </ul>
+     *
+     * @param server The server
+     * @param <A>    The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampBuilderVisitor<A> velocityParameterTypes(@NotNull ProxyServer server) {
+        return builder -> builder.parameterTypes()
+                .addParameterTypeLast(Player.class, new PlayerParameterType(server));
+    }
+
+    /**
+     * Adds dependencies and type resolvers for the given plugin object
+     *
+     * @param plugin Plugin to supply
+     * @param <A>    The actor type
+     * @return The visitor
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static <A extends VelocityCommandActor> @NotNull LampBuilderVisitor<A> pluginContextParameters(Object plugin) {
+        return builder -> {
+            builder.parameterTypes().addContextParameterLast(plugin.getClass(), (ContextParameter) (parameter, context) -> plugin);
+            builder.dependency((Class) plugin.getClass(), plugin);
+        };
+    }
+
+    /**
+     * Adds support for the {@link CommandPermission} annotation
+     *
+     * @param <A> The actor type
+     * @return This visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampBuilderVisitor<A> velocityPermissions() {
+        return builder -> builder.permissionFactory(VelocityPermissionFactory.INSTANCE);
+    }
+
+    /**
+     * Registers the commands into Velocity as {@link BrigadierCommand brigadier commands}.
+     *
+     * @param config The {@link VelocityLampConfig} object
+     * @param <A>    The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampVisitor<A> brigadier(@NotNull VelocityLampConfig<A> config) {
+        return new VelocityBrigadier<>(config);
+    }
+
+    /**
+     * Registers the commands into Velocity as {@link BrigadierCommand brigadier commands}.
+     *
+     * @param server        The server instance
+     * @param actorFactory  The actor factory
+     * @param argumentTypes The argument type registry
+     * @param <A>           The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampVisitor<A> brigadier(
+            @NotNull ProxyServer server,
+            @NotNull ActorFactory<A> actorFactory,
+            @NotNull ArgumentTypes<A> argumentTypes
+    ) {
+        return new VelocityBrigadier<>(server, actorFactory, argumentTypes);
+    }
+
+    /**
+     * Registers the commands into Velocity as {@link BrigadierCommand brigadier commands}.
+     *
+     * @param server       The server instance
+     * @param actorFactory The actor factory
+     * @param <A>          The actor type
+     * @return The visitor
+     */
+    public static <A extends VelocityCommandActor> @NotNull LampVisitor<A> brigadier(
+            @NotNull ProxyServer server,
+            @NotNull ActorFactory<A> actorFactory
+    ) {
+        return new VelocityBrigadier<>(server, actorFactory, ArgumentTypes.<A>builder().build());
+    }
+
+    /**
+     * Registers the commands into Velocity as {@link BrigadierCommand brigadier commands}.
+     *
+     * @param server The server instance
+     * @return The visitor
+     */
+    public static @NotNull LampVisitor<VelocityCommandActor> brigadier(
+            @NotNull ProxyServer server
+    ) {
+        return new VelocityBrigadier<>(server, ActorFactory.defaultFactory(), ArgumentTypes.<VelocityCommandActor>builder().build());
+    }
+}

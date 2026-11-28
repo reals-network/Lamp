@@ -1,0 +1,83 @@
+/*
+ * This file is part of lamp, licensed under the MIT License.
+ *
+ *  Copyright (c) Revxrsal <reflxction.github@gmail.com>
+ *
+ *  Permission is hereby granted, free of charge, to any person obtaining a copy
+ *  of this software and associated documentation files (the "Software"), to deal
+ *  in the Software without restriction, including without limitation the rights
+ *  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ *  copies of the Software, and to permit persons to whom the Software is
+ *  furnished to do so, subject to the following conditions:
+ *
+ *  The above copyright notice and this permission notice shall be included in all
+ *  copies or substantial portions of the Software.
+ *
+ *  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ *  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ *  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ *  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ *  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ *  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ *  SOFTWARE.
+ */
+package lat.reals.lamp.node.parser;
+
+import org.jetbrains.annotations.NotNull;
+import lat.reals.lamp.command.CommandActor;
+import lat.reals.lamp.command.CommandFunction;
+import lat.reals.lamp.command.CommandParameter;
+import lat.reals.lamp.exception.context.ErrorContext;
+import lat.reals.lamp.node.CommandAction;
+import lat.reals.lamp.node.ExecutionContext;
+import lat.reals.lamp.parameter.ContextParameter;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public final class ReflectionAction<A extends CommandActor> implements CommandAction<A> {
+
+    private final CommandFunction function;
+    private final Map<Integer, ParameterSupplier<A>> parameters = new HashMap<>();
+
+    public ReflectionAction(CommandFunction function) {
+        this.function = function;
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public void execute(ExecutionContext<A> context) {
+        try {
+            Object[] arguments = new Object[function.method().getParameterCount()];
+            parameters.forEach((index, parameter) -> {
+                arguments[index] = parameter.get(context);
+            });
+            context.resolvedArguments().forEach((parameterName, value) -> {
+                context.lamp().validate(
+                        context.actor(),
+                        value,
+                        context.command().parameter(parameterName)
+                );
+                int index = function.parameter(parameterName).methodIndex();
+                arguments[index] = value;
+            });
+
+            Object result = function.call(arguments);
+            if (result != null) {
+                //noinspection rawtypes
+                function.responseHandler().handleResponse(result, (ExecutionContext) context);
+            }
+            context.lamp().hooks().onPostCommandExecuted(context.command(), context);
+        } catch (Throwable t) {
+            context.lamp().handleException(t, ErrorContext.executingFunction(context));
+        }
+    }
+
+    void addContextParameter(CommandParameter parameter, ContextParameter<A, ?> contextParameter) {
+        parameters.put(parameter.methodIndex(), context -> contextParameter.resolve(parameter, context));
+    }
+
+    private interface ParameterSupplier<A extends CommandActor> {
+        Object get(@NotNull ExecutionContext<A> context);
+    }
+}
