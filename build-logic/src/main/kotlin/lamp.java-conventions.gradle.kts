@@ -24,6 +24,12 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
+tasks.withType<Javadoc>().configureEach {
+    options.encoding = "UTF-8"
+    // Don't fail the build (and publishing) on malformed Javadoc comments.
+    (options as StandardJavadocDocletOptions).addStringOption("Xdoclint:none", "-quiet")
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }

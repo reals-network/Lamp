@@ -37,6 +37,25 @@ mavenPublishing {
         }
     }
 
-    publishToMavenCentral()
-    signAllPublications()
+    // Only sign when a signing key is configured, so publishing to the Reals repository works without one.
+    if (providers.gradleProperty("signingInMemoryKey").isPresent || providers.gradleProperty("signing.keyId").isPresent) {
+        signAllPublications()
+    }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "reals"
+            val isSnapshot = version.toString().endsWith("-SNAPSHOT")
+            url = uri(
+                if (isSnapshot) "https://maven.marioogg.dev/snapshots"
+                else "https://maven.marioogg.dev/releases"
+            )
+            credentials {
+                username = providers.environmentVariable("MAVEN_USERNAME").orNull
+                password = providers.environmentVariable("MAVEN_PASSWORD").orNull
+            }
+        }
+    }
 }
