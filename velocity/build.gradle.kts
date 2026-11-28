@@ -1,13 +1,9 @@
 plugins {
-    id("java")
-}
-
-repositories {
-    maven(url = "https://repo.papermc.io/repository/maven-public/")
+    id("lamp.publishing-conventions")
 }
 
 dependencies {
-    implementation(project(":common"))
-    implementation(project(":brigadier"))
-    compileOnly("com.velocitypowered:velocity-api:3.0.0")
+    implementation(projects.common)
+    implementation(projects.brigadier)
+    compileOnly(libs.velocity.api)
 }

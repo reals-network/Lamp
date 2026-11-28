@@ -37,8 +37,8 @@ import lat.reals.lamp.help.Help.ChildrenCommands;
 import lat.reals.lamp.help.Help.RelatedCommands;
 import lat.reals.lamp.help.Help.SiblingCommands;
 import lat.reals.lamp.node.ExecutionContext;
-import revxrsal.commands.parameter.builtins.*;
-import revxrsal.commands.parameter.primitives.*;
+import lat.reals.lamp.parameter.builtins.*;
+import lat.reals.lamp.parameter.primitives.*;
 import lat.reals.lamp.stream.StringStream;
 
 import java.lang.reflect.Type;

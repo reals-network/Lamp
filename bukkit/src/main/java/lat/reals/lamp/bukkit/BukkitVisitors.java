@@ -47,7 +47,7 @@ import lat.reals.lamp.bukkit.brigadier.BukkitArgumentTypes;
 import lat.reals.lamp.bukkit.exception.BukkitExceptionHandler;
 import lat.reals.lamp.bukkit.hooks.BukkitCommandHooks;
 import lat.reals.lamp.bukkit.listener.AsyncPaperTabListener;
-import revxrsal.commands.bukkit.parameters.*;
+import lat.reals.lamp.bukkit.parameters.*;
 import lat.reals.lamp.bukkit.sender.BukkitPermissionFactory;
 import lat.reals.lamp.bukkit.sender.BukkitSenderResolver;
 import lat.reals.lamp.bukkit.util.BukkitVersion;

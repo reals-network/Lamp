@@ -1,24 +1,9 @@
 plugins {
-    id("java")
-}
-
-group = "io.github.revxrsal"
-
-repositories {
-    mavenCentral()
-    maven(url = "https://libraries.minecraft.net")
+    id("lamp.publishing-conventions")
 }
 
 dependencies {
-    implementation(project(":common"))
-    compileOnly("com.mojang:brigadier:1.0.18")
-    testImplementation("com.mojang:brigadier:1.0.18")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.14.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks {
-    test {
-        useJUnitPlatform()
-    }
+    implementation(projects.common)
+    compileOnly(libs.brigadier)
+    testImplementation(libs.brigadier)
 }

@@ -27,7 +27,7 @@ import lat.reals.lamp.annotation.*;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import revxrsal.commands.annotation.*;
+import lat.reals.lamp.annotation.*;
 import lat.reals.lamp.annotation.list.AnnotationList;
 import lat.reals.lamp.autocomplete.SuggestionProvider;
 import lat.reals.lamp.command.CommandActor;

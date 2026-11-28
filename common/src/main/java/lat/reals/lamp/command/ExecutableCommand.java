@@ -28,11 +28,11 @@ import lat.reals.lamp.node.*;
 import org.jetbrains.annotations.Range;
 import org.jetbrains.annotations.*;
 import lat.reals.lamp.Lamp;
-import revxrsal.commands.annotation.*;
+import lat.reals.lamp.annotation.*;
 import lat.reals.lamp.annotation.list.AnnotationList;
 import lat.reals.lamp.help.Help;
 import lat.reals.lamp.help.Help.RelatedCommands;
-import revxrsal.commands.node.*;
+import lat.reals.lamp.node.*;
 import lat.reals.lamp.process.CommandCondition;
 import lat.reals.lamp.stream.MutableStringStream;
 

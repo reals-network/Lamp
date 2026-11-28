@@ -3,7 +3,7 @@ package lat.reals.lamp.bukkit.exception;
 import lat.reals.lamp.exception.*;
 import org.jetbrains.annotations.NotNull;
 import lat.reals.lamp.bukkit.actor.BukkitCommandActor;
-import revxrsal.commands.exception.*;
+import lat.reals.lamp.exception.*;
 import lat.reals.lamp.node.ParameterNode;
 
 import static lat.reals.lamp.bukkit.util.BukkitUtils.legacyColorize;

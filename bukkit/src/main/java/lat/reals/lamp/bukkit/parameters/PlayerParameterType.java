@@ -31,7 +31,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import lat.reals.lamp.autocomplete.SuggestionProvider;
 import lat.reals.lamp.bukkit.actor.BukkitCommandActor;
-import revxrsal.commands.bukkit.exception.*;
+import lat.reals.lamp.bukkit.exception.*;
 import lat.reals.lamp.bukkit.util.BukkitVersion;
 import lat.reals.lamp.exception.CommandErrorException;
 import lat.reals.lamp.node.ExecutionContext;

@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import lat.reals.lamp.command.CommandActor;
 import lat.reals.lamp.command.ExecutableCommand;
-import revxrsal.commands.node.*;
+import lat.reals.lamp.node.*;
 import lat.reals.lamp.stream.MutableStringStream;
 
 import java.util.*;

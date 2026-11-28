@@ -5,7 +5,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import lat.reals.lamp.Lamp;
-import revxrsal.commands.annotation.*;
+import lat.reals.lamp.annotation.*;
 import lat.reals.lamp.command.CommandActor;
 
 import java.lang.annotation.Retention;

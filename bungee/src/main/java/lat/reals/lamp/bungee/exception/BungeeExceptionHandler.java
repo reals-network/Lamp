@@ -3,7 +3,7 @@ package lat.reals.lamp.bungee.exception;
 import lat.reals.lamp.exception.*;
 import org.jetbrains.annotations.NotNull;
 import lat.reals.lamp.bungee.actor.BungeeCommandActor;
-import revxrsal.commands.exception.*;
+import lat.reals.lamp.exception.*;
 import lat.reals.lamp.node.ParameterNode;
 
 import static lat.reals.lamp.bungee.util.BungeeUtils.legacyColorize;
