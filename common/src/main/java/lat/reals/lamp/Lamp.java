@@ -61,6 +61,7 @@ import lat.reals.lamp.stream.StringStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -99,6 +100,7 @@ public final class Lamp<A extends CommandActor> {
     private final DispatcherSettings<A> dispatcherSettings;
     private final BaseCommandRegistry<A> tree;
     private final AutoCompleter<A> autoCompleter;
+    private final @Nullable Executor asyncExecutor;
 
     @SuppressWarnings("unchecked")
     public Lamp(Builder<A> builder) {
@@ -118,6 +120,7 @@ public final class Lamp<A extends CommandActor> {
         this.hooks = builder.hooks.build();
         this.exceptionHandler = builder.exceptionHandler;
         this.dispatcherSettings = builder.dispatcherSettings.build();
+        this.asyncExecutor = builder.asyncExecutor;
         this.tree = new BaseCommandRegistry<>(this);
         this.autoCompleter = AutoCompleter.create(this);
     }
@@ -432,6 +435,17 @@ public final class Lamp<A extends CommandActor> {
     }
 
     /**
+     * Returns the executor that runs {@link lat.reals.lamp.annotation.Async @Async}
+     * commands, or null when none was set
+     *
+     * @return The async executor
+     * @see Builder#asyncExecutor(Executor)
+     */
+    public @Nullable Executor asyncExecutor() {
+        return asyncExecutor;
+    }
+
+    /**
      * Returns an immutable list of the sender resolvers registered
      * in this {@link Lamp} instance
      *
@@ -606,6 +620,7 @@ public final class Lamp<A extends CommandActor> {
         private MessageSender<? super A, String> errorSender = CommandActor::sendRawError;
         private CommandExceptionHandler<A> exceptionHandler = new DefaultExceptionHandler<>();
         private ParameterNamingStrategy namingStrategy = ParameterNamingStrategy.lowerCaseWithSpace();
+        private @Nullable Executor asyncExecutor;
 
         public Builder() {
             parameterValidator(Number.class, RangeChecker.INSTANCE);
@@ -890,6 +905,19 @@ public final class Lamp<A extends CommandActor> {
         public Builder<A> exceptionHandler(@NotNull CommandExceptionHandler<A> handler) {
             notNull(handler, "exception handler");
             this.exceptionHandler = handler;
+            return this;
+        }
+
+        /**
+         * Sets the executor that runs the body of
+         * {@link lat.reals.lamp.annotation.Async @Async} commands. Lamp never
+         * shuts it down: its owner does.
+         *
+         * @param executor The executor
+         * @return This builder
+         */
+        public Builder<A> asyncExecutor(@NotNull Executor executor) {
+            this.asyncExecutor = notNull(executor, "async executor");
             return this;
         }
 

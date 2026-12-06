@@ -35,20 +35,17 @@ import org.jetbrains.annotations.NotNull;
 @ThrowableFromCommand
 public class CommandInvocationException extends RuntimeException {
 
-    /**
-     * The underlying error in the command
-     */
-    private final @NotNull Throwable cause;
-
+    // Passed to RuntimeException, so getCause() and stack traces show the real error
     public CommandInvocationException(@NotNull Throwable cause) {
-        this.cause = cause;
+        super(cause);
     }
 
-    @Override public synchronized Throwable getCause() {
-        return super.getCause();
-    }
-
+    /**
+     * Returns the underlying error in the command, the same as {@link #getCause()}
+     *
+     * @return The underlying error
+     */
     public @NotNull Throwable cause() {
-        return cause;
+        return getCause();
     }
 }
