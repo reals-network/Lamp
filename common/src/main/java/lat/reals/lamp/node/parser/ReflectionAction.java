@@ -24,6 +24,7 @@
 package lat.reals.lamp.node.parser;
 
 import org.jetbrains.annotations.NotNull;
+import lat.reals.lamp.annotation.Async;
 import lat.reals.lamp.command.CommandActor;
 import lat.reals.lamp.command.CommandFunction;
 import lat.reals.lamp.command.CommandParameter;
@@ -34,34 +35,74 @@ import lat.reals.lamp.parameter.ContextParameter;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 public final class ReflectionAction<A extends CommandActor> implements CommandAction<A> {
 
     private final CommandFunction function;
+    private final boolean async;
     private final Map<Integer, ParameterSupplier<A>> parameters = new HashMap<>();
 
     public ReflectionAction(CommandFunction function) {
         this.function = function;
+        this.async = function.annotations().contains(Async.class);
+    }
+
+    public boolean isAsync() {
+        return async;
+    }
+
+    @Override
+    public void execute(ExecutionContext<A> context) {
+        Object[] arguments;
+
+        // Arguments, validation and context parameters stay on the dispatching thread:
+        // they may need APIs that only work there, such as the sender
+        try {
+            arguments = resolveArguments(context);
+        } catch (Throwable t) {
+            context.lamp().handleException(t, ErrorContext.executingFunction(context));
+            return;
+        }
+
+        if (!async) {
+            invoke(context, arguments);
+            return;
+        }
+
+        Executor executor = context.lamp().asyncExecutor();
+        try {
+            if (executor == null) {
+                throw new IllegalStateException("@Async command '" + context.command().path()
+                        + "' has no async executor, set one with Lamp.Builder#asyncExecutor");
+            }
+            executor.execute(() -> invoke(context, arguments));
+        } catch (Throwable t) {
+            // No executor, or it refused the task (for example, because it was shut down)
+            context.lamp().handleException(t, ErrorContext.executingFunction(context));
+        }
+    }
+
+    private Object[] resolveArguments(ExecutionContext<A> context) {
+        Object[] arguments = new Object[function.method().getParameterCount()];
+        parameters.forEach((index, parameter) -> {
+            arguments[index] = parameter.get(context);
+        });
+        context.resolvedArguments().forEach((parameterName, value) -> {
+            context.lamp().validate(
+                    context.actor(),
+                    value,
+                    context.command().parameter(parameterName)
+            );
+            int index = function.parameter(parameterName).methodIndex();
+            arguments[index] = value;
+        });
+        return arguments;
     }
 
     @SuppressWarnings("unchecked")
-    @Override
-    public void execute(ExecutionContext<A> context) {
+    private void invoke(ExecutionContext<A> context, Object[] arguments) {
         try {
-            Object[] arguments = new Object[function.method().getParameterCount()];
-            parameters.forEach((index, parameter) -> {
-                arguments[index] = parameter.get(context);
-            });
-            context.resolvedArguments().forEach((parameterName, value) -> {
-                context.lamp().validate(
-                        context.actor(),
-                        value,
-                        context.command().parameter(parameterName)
-                );
-                int index = function.parameter(parameterName).methodIndex();
-                arguments[index] = value;
-            });
-
             Object result = function.call(arguments);
             if (result != null) {
                 //noinspection rawtypes

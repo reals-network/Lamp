@@ -80,6 +80,11 @@ public final class TreeParser<A extends CommandActor> {
 
     private Execution<A> parse(@NotNull MutableStringStream input) {
         ReflectionAction<A> action = new ReflectionAction<>(fn);
+        // Fails at registration instead of on the first use of the command
+        if (action.isAsync() && lamp.asyncExecutor() == null) {
+            throw new IllegalStateException("Method " + fn.method() + " is @Async, but its Lamp has no async"
+                    + " executor. Set one with Lamp.Builder#asyncExecutor");
+        }
         checkNotEmpty(input);
         while (input.hasRemaining()) {
             if (input.peek() == ' ')
